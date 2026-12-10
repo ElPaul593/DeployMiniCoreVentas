@@ -1,0 +1,10 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+*.sqlite3
+sqlite3.exe
+.env
+k8s
+argocd

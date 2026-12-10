@@ -1,5 +1,5 @@
 # app.py
-from flask import Flask
+from flask import Flask, request
 from utils.database import db
 from flask_migrate import Migrate
 import os, sqlite3
@@ -10,6 +10,23 @@ DB_PATH = os.path.join(BASE_DIR, "db.sqlite3")
 SQL_PATH = os.path.join(BASE_DIR, "data.sql")
 
 app = Flask(__name__)
+
+
+@app.context_processor
+def inject_version():
+    return {"app_version": os.environ.get("APP_VERSION", "v1")}
+
+
+@app.get("/version")
+def version():
+    return os.environ.get("APP_VERSION", "v1"), 200
+
+
+@app.before_request
+def simulate_failure():
+    if os.environ.get("SIMULATE_ERROR") == "true" and request.path == "/" and request.method == "POST":
+        return "Error simulado al consultar comisiones", 500
+
 # URI ABSOLUTA (usa / incluso en Windows)
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DB_PATH.replace(os.sep, '/')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

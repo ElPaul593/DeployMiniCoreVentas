@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: minicore-canary
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ElPaul593/DeployMiniCoreVentas.git
+    targetRevision: taller-argo-rollouts
+    path: k8s/canary
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: minicore
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: minicore-bluegreen
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ElPaul593/DeployMiniCoreVentas.git
+    targetRevision: taller-argo-rollouts
+    path: k8s/bluegreen
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: minicore
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      jsonPointers:
+        - /spec/selector/rollouts-pod-template-hash
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
